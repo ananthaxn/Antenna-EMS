@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Virtual environment (matches openEMS wheel ABI, machine-local)
+.venv/
+
+# Solver install (large, machine-local) — keep tools/sanity_dipole.py tracked
+tools/openEMS/
+tools/*.zip
+
+# Read-only prior-campaign archive (~215 GB)
+Sim/
+
+# Disposable scratch: raw FDTD lives in %LOCALAPPDATA; workspace/ holds
+# published run artifacts (design record) kept on disk but deliberately
+# untracked so `git status` stays clean between campaigns.
+workspace/
+
+# OS noise
+desktop.ini
+Thumbs.db

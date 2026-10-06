@@ -1,0 +1,96 @@
+# Expansion: Pinout, Schematic Ingest, SI Constraints
+
+## 1. Schematic ingest
+
+**Source fragments:** `source_fragments/ug1182_*.json`
+
+Derived from UG1182 public tables (bank voltages, PS DDR4 SODIMM, PL DDR4, power rails, FMC HPC0, clocks, JTAG). Schema:
+
+```json
+{
+  "name": "...",
+  "source": "UG1182 ...",
+  "target_block": "ddr4_ps",
+  "components": [...],
+  "nets": [...],
+  "ports": [...],
+  "constraints": {...}
+}
+```
+
+**Rules for expansion:**
+
+- Keep hierarchical **port names stable** on existing blocks.
+- Add components/nets; never rename top-level port contracts without updating `zcu102_top` port_map.
+- Drop more fragments as XTP454 schematic pages are captured.
+
+```powershell
+zcu102-pcb ingest
+zcu102-pcb ingest ug1182_ps_ddr4_sodimm
+```
+
+## 2. Full FFVB1156 pin table
+
+Built from official AMD package file:
+
+`docs/reference/zup_pinouts/zupall/xczu9egffvb1156pkg.csv`
+
+Outputs:
+
+| File | Content |
+|------|---------|
+| `library/pinouts/xczu9eg_ffvb1156.json` | 1157 pins + bank objects |
+| `library/pinouts/zcu102_bank_map.json` | Banks with ZCU-102 VCCO/function |
+| `library/pinouts/xczu9eg_ffvb1156_compact.csv` | Tool-friendly CSV |
+
+PS/PL blocks expanded:
+
+- `zynq_ps` — banks 500–505 + power (~696 pins on U1_PS)
+- `zynq_pl_core` — HP/HD/GTH banks + power (~882 pins on U1_PL)
+
+```powershell
+zcu102-pcb build-pinout
+zcu102-pcb pinout-summary
+```
+
+## 3. Constraint manager (length-match + impedance)
+
+**File:** `library/constraints/zcu102_si_constraints.json`
+
+### Impedance classes
+
+| Class | SE Ω | DIFF Ω | Use |
+|-------|------|--------|-----|
+| Default / SE50 | 50 | — | General |
+| DIFF100 | 50 | 100 | Clocks, LVDS, many HS |
+| DIFF90 | 45 | 90 | USB3 |
+| DIFF85 | 42.5 | 85 | PCIe |
+| DDR4_40 | 40 | 80 | DDR4 |
+| GTH100 | — | 100 | GTH SERDES |
+
+### Length-match groups
+
+- `PS_DDR4_CK`, `PS_DDR4_DQ_BYTE0`, `PS_DDR4_ADDR_CMD`
+- `PL_DDR4_DQ0`
+- `GTH_TX0`, `GTH_RX0`
+- `PS_REF_CLK`, `PL_SYSCLK`
+- `USB3_SS`, `FMC_LA00`
+
+Applied attributes on nets:
+
+- `length_match_group`, `length_match_tolerance_mil`, `pair_skew_mil`
+- `impedance_ohm`, `net_class`, `is_high_speed` / `is_clock` / `is_differential`
+- `channel_loss_db`, `via_count` (SERDES patterns)
+
+```powershell
+zcu102-pcb apply-constraints zcu102_top
+zcu102-pcb apply-constraints ddr4_ps
+```
+
+## Full pipeline
+
+```powershell
+python scripts\expand_board.py
+# or
+zcu102-pcb expand
+```

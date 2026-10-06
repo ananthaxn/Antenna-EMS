@@ -1,0 +1,37 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      // dev server (5173) forwards API + WS to the FastAPI backend (8737),
+      // so the browser sees one origin and no CORS is involved in dev
+      '/api': {
+        target: 'http://127.0.0.1:8737',
+        ws: true,
+      },
+    },
+  },
+  resolve: {
+    alias: [
+      // LibreChat app modules the vendored files import, served by our compat
+      // layer (see src/compat/*). Exact aliases must precede the `~/*` catch-all.
+      { find: /^~\/hooks$/, replacement: r('./src/compat/hooks.ts') },
+      { find: /^~\/store$/, replacement: r('./src/compat/store/index.ts') },
+      { find: /^~\/store\//, replacement: r('./src/compat/store/') },
+      { find: /^~\/utils$/, replacement: r('./src/compat/utils.ts') },
+      { find: /^~\/Providers$/, replacement: r('./src/compat/providers.tsx') },
+      { find: /^~\/common$/, replacement: r('./src/compat/common.ts') },
+      { find: /^~\/data-provider$/, replacement: r('./src/compat/data-provider-react.ts') },
+      { find: /^~\/hooks\/Roles\/useHasAccess$/, replacement: r('./src/compat/useHasAccess.ts') },
+      { find: /^~\//, replacement: r('./src/vendor/librechat/client/') },
+      { find: '@librechat/client', replacement: r('./src/vendor/librechat/packages/index.ts') },
+      { find: 'librechat-data-provider', replacement: r('./src/compat/data-provider.ts') },
+    ],
+  },
+});

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antennaai"
+version = "0.1.0"
+description = "Antenna Studio - chat-driven antenna design with real openEMS FDTD simulations"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26,<3",
+    "matplotlib>=3.8,<4",
+    "h5py>=3.10,<4",
+    "ollama>=0.4,<6",
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.52.4",
+    "python-multipart==0.0.32",
+    "pywebview==6.2.1; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-xdist==3.8.0",
+    "httpx==0.28.1",
+]
+
+[project.scripts]
+antennaai = "antennaai.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+antennaai = ["webapi/static/*.svg"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+addopts = "-ra -m 'not slow'"
+markers = [
+    "slow: real FDTD end-to-end runs (minutes each)",
+    "network: test may touch localhost services (ollama)",
+    "real_home: test uses the real ANTENNAAI_HOME instead of a tmp dir",
+    "acc: acceptance run gated behind ANTENNAAI_ACC=1",
+]

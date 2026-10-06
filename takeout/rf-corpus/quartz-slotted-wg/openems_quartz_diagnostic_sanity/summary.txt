@@ -1,0 +1,17 @@
+profile=sanity
+runtime_s=114.216
+fc10_dielectric_GHz=5.790297
+fc10_air_GHz=11.287367
+lambda_g_mm=17.557701
+guide_length_mm=105.346204
+Nslots=12
+slot_w_mm=0.900000
+slot_L_mm=8.778850
+delta0_mm=1.400000
+tanD_quartz=0.0001
+port1_z_mm=8.000000,11.200000
+port2_z_mm=94.146204,97.346204
+S11_f0_dB=-3.331271
+S21_f0_dB=-7.541107
+Zin_f0_real_ohm=134.079470
+Zin_f0_imag_ohm=330.403731

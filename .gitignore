@@ -1,0 +1,44 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.pytest-tmp/
+
+# design output only lives here
+antennaai/workspace/
+
+# raw solver scratch never belongs in the repo
+*.h5
+antenna.xml.raw
+
+# the solver install is replaceable from tools/openEMS_v0.0.36.zip (see README);
+# 200 MB of DLLs do not belong in git
+tools/openEMS/
+legacy/AI_OpenEMS/tools/
+
+# the legacy copy keeps its own git history (frozen reference)
+legacy/AI_OpenEMS/.git
+
+# node
+node_modules/
+antennaai/web/client/dist/
+
+# scratch from sessions
+antennaai/logs/
+antennaai/runs/
+antennaai/projects/
+antennaai/dist/
+antennaai/build/
+antennaai/.memprobe-home/
+antennaai/.quickchat-home/
+antennaai/.s-proofs-home/
+.verify/
+
+# local AI keys live outside the repo (see paths.user_config_dir)
+ai.json
+
+# os noise
+Thumbs.db
+.DS_Store

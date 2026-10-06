@@ -1,0 +1,8 @@
+* text=auto
+Makefile text eol=lf
+*.py text
+*.md text
+*.toml text
+*.bat text eol=crlf
+*.png binary
+*.h5 binary
