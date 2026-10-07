@@ -42,3 +42,6 @@ ai.json
 # os noise
 Thumbs.db
 .DS_Store
+
+# stray verification screenshots
+.verify*.png
